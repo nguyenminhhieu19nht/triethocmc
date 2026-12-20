@@ -31,6 +31,7 @@
     const nav = event.target.closest('.nav-item[data-view]');
     if (nav) {
       syncNavigation(nav.dataset.view);
+      requestAnimationFrame(() => document.querySelector(`#view-${nav.dataset.view} h1`)?.focus());
       return;
     }
 
@@ -65,6 +66,11 @@
     if (lessonClose) {
       requestAnimationFrame(() => returnFocus?.focus());
     }
+  });
+
+  window.addEventListener('popstate', () => {
+    const view = location.hash.slice(1) || 'home';
+    requestAnimationFrame(() => document.querySelector(`#view-${view} h1`)?.focus());
   });
 
   document.addEventListener('keydown', (event) => {

@@ -25,6 +25,7 @@ body{-webkit-tap-highlight-color:rgba(53,100,79,.14)}
 .skip-link{position:fixed;z-index:100;top:10px;left:10px;transform:translateY(-160%);padding:10px 14px;border-radius:8px;background:var(--green-dark);color:#fff;font-size:.9rem;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
 .skip-link:focus{transform:translateY(0)}
 .view[hidden]{display:none!important}
+.sidebar{overflow-y:auto;overscroll-behavior:contain}
 .main-area:focus{outline:none}
 .main-area:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 .nav-item{min-height:44px;font-size:.82rem}.nav-item.active{box-shadow:inset 3px 0 var(--green)}
