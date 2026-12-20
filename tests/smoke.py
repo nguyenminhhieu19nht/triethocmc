@@ -6,6 +6,7 @@ Requires the existing Python Playwright installation and Chromium browser.
 
 import json
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -14,6 +15,22 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 APP_URL = os.environ.get("HOC_TRIET_APP_URL", (ROOT / "index.html").as_uri())
 DB_KEY = "hoc-triet-306102-v1"
+ACTIVITY_EVENTS = {
+    "app_open",
+    "view_open",
+    "lesson_open",
+    "lesson_check",
+    "lesson_complete",
+    "question_answer",
+    "mock_exam_submit",
+}
+
+
+def check_readme_event_docs():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    documented = set(re.findall(r"`([a-z_]+)`", readme))
+    missing = ACTIVITY_EVENTS - documented
+    assert not missing, f"README is missing activity event documentation: {sorted(missing)}"
 
 
 def visible_view(page):
@@ -21,6 +38,7 @@ def visible_view(page):
 
 
 def run():
+    check_readme_event_docs()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True, executable_path=playwright.chromium.executable_path
@@ -99,15 +117,7 @@ def run():
         saved = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
         assert saved["feedback"][0]["text"] == "Offline feedback smoke check"
         event_names = {event["event"] for event in saved["events"]}
-        assert {
-            "app_open",
-            "view_open",
-            "lesson_open",
-            "lesson_check",
-            "lesson_complete",
-            "question_answer",
-            "mock_exam_submit",
-        } <= event_names
+        assert ACTIVITY_EVENTS <= event_names
 
         page.locator('[data-view="settings"]').first.click()
         with page.expect_download() as download_info:
