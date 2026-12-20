@@ -87,7 +87,10 @@
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    if (!overlay.contains(document.activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
@@ -145,7 +148,7 @@
     const theme = document.body.dataset.theme || 'light';
     document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === 'dark' ? '#1f2421' : theme === 'gray' ? '#e7e8e5' : '#f7f7f4';
+    if (themeColor) themeColor.content = ({dark:'#1f2421',gray:'#e7e8e5',sepia:'#f2e9da',mint:'#eaf4ef'})[theme] || '#f7f7f4';
   });
   observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
