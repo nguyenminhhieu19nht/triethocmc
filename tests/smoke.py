@@ -54,6 +54,7 @@ def run():
         # A completed lesson is reflected in the report.
         page.locator('[data-view="study"]').first.click()
         page.locator('#studyList [data-action="open-lesson"]').first.click()
+        page.locator(".lesson-check [data-check]").first.click()
         page.locator("[data-mark]").click()
         page.locator('[data-view="reports"]').first.click()
         assert "1" in page.locator("#reportStats").inner_text()
@@ -97,7 +98,16 @@ def run():
         page.locator('[data-action="send-feedback"]').click()
         saved = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
         assert saved["feedback"][0]["text"] == "Offline feedback smoke check"
-        assert any(event["event"] == "lesson_complete" for event in saved["events"])
+        event_names = {event["event"] for event in saved["events"]}
+        assert {
+            "app_open",
+            "view_open",
+            "lesson_open",
+            "lesson_check",
+            "lesson_complete",
+            "question_answer",
+            "mock_exam_submit",
+        } <= event_names
 
         page.locator('[data-view="settings"]').first.click()
         with page.expect_download() as download_info:
@@ -154,4 +164,4 @@ def run():
 
 if __name__ == "__main__":
     run()
-    print("PASS: navigation, preferences, lesson report, practice restart, timed exam, local feedback, backup/restore, legacy cleanup, mobile width")
+    print("PASS: navigation, preferences, lesson checks, reports, practice restart, timed exam, local feedback, backup/restore, all activity events, event cap, mobile width, no page errors")
