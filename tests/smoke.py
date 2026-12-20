@@ -5,13 +5,14 @@ Requires the existing Python Playwright installation and Chromium browser.
 """
 
 import json
+import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-APP_URL = (ROOT / "index.html").as_uri()
+APP_URL = os.environ.get("HOC_TRIET_APP_URL", (ROOT / "index.html").as_uri())
 DB_KEY = "hoc-triet-306102-v1"
 
 
