@@ -8,26 +8,40 @@ Website Pages:
 
 **https://nguyenminhhieu19nht.github.io/triethocmc/**
 
-## Nội dung
+## Yêu cầu và chức năng hiện có
 
-- Học tập theo chương, bài giải thích và câu tự kiểm tra.
-- Luyện câu hỏi, thi thử tính giờ, lịch sử và xem lại lời giải.
-- Bài tập, thư viện, báo cáo, giao diện sáng/xám/tối và cỡ chữ.
-- Website không cần build step. GitHub Pages phục vụ trực tiếp các tệp tĩnh ở thư mục gốc nhánh `master`; push mới sẽ tự cập nhật trang.
+| Yêu cầu | Tình trạng thực tế |
+| --- | --- |
+| Học theo đề cương, bài học và câu tự kiểm tra | Có 19 bài thuộc 3 chương; nội dung giải thích nhập môn, có câu hỏi kiểm tra trong bài. |
+| Luyện tập theo chương, mức độ và trộn câu/đáp án | Có với 20 câu mẫu; câu trả lời và lời giải được lưu cục bộ. |
+| Bài tập vận dụng | Có 4 bài tập mẫu, lưu dấu hoàn thành trên thiết bị. |
+| Thư viện tra cứu | Có tìm kiếm và lọc theo chương từ bài học và ngân hàng 20 câu hỏi cục bộ. |
+| Bộ đề, tính giờ, nộp bài và xem lại | Có thi thử 25 phút; mỗi lượt lấy tối đa 6 câu mẫu và lưu nhận xét cục bộ. Đây không phải kỳ thi chính thức. |
+| Báo cáo tiến độ | Có tổng hợp bài, câu luyện, câu đúng, lượt thi và biểu đồ ngày trong tuần hiện tại. |
+| Cài đặt đọc, xóa tiến độ, chuyển thiết bị | Có 5 theme, 8 kiểu chữ, 5 nền, 4 mức đậm, cỡ chữ 85–160%, xóa dữ liệu và backup/restore JSON. |
+| Góp ý tới người soạn | Chưa gửi lên mạng; biểu mẫu chỉ lưu cục bộ trên trình duyệt hiện tại. |
+| Firebase và đồng bộ tự động | Chưa triển khai. Repo không có Firebase project config, Auth setup hay Firestore Rules đã xác minh. |
+| Compiler an toàn | Chưa có backend chạy mã; không mô phỏng compiler bằng giao diện. |
 
-Tiến độ cần thiết để hiển thị báo cáo được lưu mặc định trong `localStorage` của trình duyệt hiện tại; ứng dụng không ghi nhật ký sự kiện sử dụng và không gửi dữ liệu lên máy chủ. Người học có thể xóa toàn bộ dữ liệu trong **Cài đặt**. Để chuyển thiết bị, dùng **Tải bản sao** và **Nhập bản sao**; nhập sẽ thay thế dữ liệu trên thiết bị mới sau khi xác nhận. Góp ý cũng chỉ lưu cục bộ.
+Ứng dụng là website tĩnh, không cần build step. GitHub Pages phục vụ tệp ở thư mục gốc nhánh `master`. Tiến độ cần thiết để hiển thị báo cáo được lưu trong `localStorage` của trình duyệt hiện tại; không ghi nhật ký sự kiện sử dụng, không cần đăng nhập và không gửi tiến độ lên máy chủ. Ứng dụng tự bỏ trường nhật ký `events` cũ khi nạp dữ liệu. Người học có thể xóa dữ liệu trong **Cài đặt** hoặc chuyển tiến độ bằng **Tải bản sao** và **Nhập bản sao**. Nhập bản sao thay thế dữ liệu trên thiết bị sau khi xác nhận.
 
 ## Phạm vi học liệu và nguồn
 
 Khung chương được đối chiếu với `Lý thuyết/E-learning/KBGD_HP_306102.pdf` (kịch bản dạy học kết hợp, 5 trang): Chương 1 (6 tiết), Chương 2 (18 tiết), và Chương 3 (6 tiết trực tiếp + 15 tiết trực tuyến cấp độ 1). Chương 2 gồm vật chất–ý thức, phép biện chứng duy vật và lý luận nhận thức. Chương 3 còn có hình thái kinh tế–xã hội, giai cấp–dân tộc, nhà nước–cách mạng, tồn tại–ý thức xã hội và triết học về con người.
 
-Các bài mới hiện là phần giải thích nhập môn do dự án biên soạn dựa theo khung đề cương; chưa thay cho slide/giáo trình chi tiết và chưa được giảng viên duyệt. Các câu hỏi mẫu cần được kiểm tra đáp án, thuật ngữ và phạm vi thi trước khi coi là ngân hàng ôn tập chính thức. Tài liệu nguồn không được phân phối trong repo này.
+Các bài mới hiện là phần giải thích nhập môn do dự án biên soạn dựa theo khung đề cương; chưa thay cho slide/giáo trình chi tiết và chưa được giảng viên duyệt. Ngân hàng câu hỏi hiện có 20 câu mẫu (12 giữa kỳ, 8 cuối kỳ); đáp án, thuật ngữ và phạm vi thi cần được giảng viên kiểm tra trước khi dùng như ngân hàng ôn tập chính thức. Tài liệu nguồn không được phân phối trong repo này.
 
 
 ## Giao diện và khả năng đọc
 
 Người học có thể chọn 5 theme, 8 kiểu chữ, 5 nền, 4 mức độ đậm và cỡ chữ từ 85% đến 160%. Một số phông phụ thuộc phông chữ có sẵn trên thiết bị; khi thiếu, trình duyệt dùng phông dự phòng.
 
-## Cấu trúc triển khai
+## Kiểm thử và triển khai
 
-Ứng dụng có một bản ở thư mục gốc và một bản sao tương thích GitHub Pages trong `triethocmc/`. Khi cập nhật mã, cần đồng bộ cả hai thư mục. Cả hai đều là trang tĩnh, không có Firebase hoặc chức năng đăng nhập.
+Kiểm thử trình duyệt bằng Chromium/Playwright đã bao phủ điều hướng Back/Forward, cài đặt sau tải lại, hoàn thành bài học, báo cáo, thi thử tính giờ, lưu góp ý cục bộ, backup/restore JSON và viewport mobile. Có thể kiểm tra cú pháp với `node --check app.js` và `node --check ux.js`; repo hiện không có framework hoặc test runner riêng.
+
+Ứng dụng có một bản tại thư mục gốc workspace môn học và một bản triển khai trong repo `triethocmc/`; khi sửa mã cần đồng bộ năm tệp `app.js`, `index.html`, `styles.css`, `ux.js` và `README.md`. Hai bản đều là trang tĩnh, không có Firebase hoặc chức năng đăng nhập.
+
+### Để bật nhận góp ý trực tuyến hoặc đồng bộ Firebase
+
+Cần một backend có thể kiểm soát quyền ghi và chống spam. Firebase cần project do chủ dự án kiểm soát, Web App config, bật Authentication (khuyến nghị đăng nhập người dùng thay vì anonymous cho dữ liệu cá nhân), Firestore database/rules và cấu hình giới hạn abuse. Rules phải chỉ cho người dùng đọc/ghi tài liệu của chính họ; feedback công khai cần endpoint/serverless function xác thực và rate limit. Web config Firebase không phải secret, nhưng service-account/private key tuyệt đối không được đưa vào website tĩnh hoặc repo. Sau khi project và quyền/rules được cung cấp, mới có thể triển khai client an toàn và xác minh bằng test; không coi việc thêm config giả là đồng bộ thật.

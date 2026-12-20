@@ -1,0 +1,130 @@
+"""Browser smoke checks for the static Học Triết app.
+
+Run from the repository root with: python tests/smoke.py
+Requires the existing Python Playwright installation and Chromium browser.
+"""
+
+import json
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_URL = (ROOT / "index.html").as_uri()
+DB_KEY = "hoc-triet-306102-v1"
+
+
+def visible_view(page):
+    return page.locator(".view.active-view").get_attribute("id")
+
+
+def run():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True, executable_path=playwright.chromium.executable_path
+        )
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(APP_URL)
+        page.evaluate("localStorage.clear()")
+        page.reload()
+
+        # Navigation history and reading preferences persist across reloads.
+        page.locator('[data-view="study"]').first.click()
+        page.locator('[data-view="practice"]').first.click()
+        page.go_back()
+        assert visible_view(page) == "view-study"
+        page.go_back()
+        assert visible_view(page) == "view-home"
+        page.go_forward()
+        assert visible_view(page) == "view-study"
+        page.locator('[data-view="settings"]').last.click()
+        page.locator('[data-theme-choice="mint"]').click()
+        page.locator("#fontChoice").select_option("mono")
+        page.locator("#backgroundChoice").select_option("grid")
+        page.locator("#fontWeightChoice").fill("700")
+        page.reload()
+        assert page.locator("body").get_attribute("data-theme") == "mint"
+        assert page.locator("body").get_attribute("data-font") == "mono"
+        assert page.locator("body").get_attribute("data-background") == "grid"
+
+        # A completed lesson is reflected in the report.
+        page.locator('[data-view="study"]').first.click()
+        page.locator('#studyList [data-action="open-lesson"]').first.click()
+        page.locator("[data-mark]").click()
+        page.locator('[data-view="reports"]').first.click()
+        assert "1" in page.locator("#reportStats").inner_text()
+
+        # Practice can be restarted after the previous session ends.
+        page.locator('[data-view="practice"]').first.click()
+        page.locator('[data-action="start-practice"]').click()
+        while page.locator("#quizArea [data-answer]").count():
+            page.locator("#quizArea [data-answer]").first.click()
+            page.locator('#quizArea [data-action="quiz-next"]').click()
+        assert "Lượt luyện đã xong" in page.locator("#quizArea").inner_text()
+        page.locator('#quizArea [data-action="again"]').click()
+        assert page.locator("#quizArea [data-answer]").count() == 0
+        page.locator('[data-action="start-practice"]').click()
+        assert page.locator("#quizArea [data-answer]").count() == 3
+
+        # Timed exam, local feedback and backup/restore all remain local.
+        page.locator('[data-view="exams"]').first.click()
+        page.locator('[data-action="start-exam"]').click()
+        assert page.locator(".quiz-timer").count() == 1
+        for _ in range(6):
+            answer = page.locator("#quizArea [data-answer]").first
+            if answer.is_enabled():
+                answer.click()
+            page.locator('#quizArea [data-action="exam-next"]').click()
+        assert page.locator(".exam-history-item").count() == 1
+        page.locator('[data-view="reports"]').first.click()
+        page.locator("#feedbackText").fill("Offline feedback smoke check")
+        page.locator('[data-action="send-feedback"]').click()
+        saved = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
+        assert saved["feedback"][0]["text"] == "Offline feedback smoke check"
+        assert "events" not in saved
+
+        page.locator('[data-view="settings"]').first.click()
+        with page.expect_download() as download_info:
+            page.locator('[data-action="export-progress"]').click()
+        backup_path = Path(download_info.value.path())
+        backup = json.loads(backup_path.read_text(encoding="utf-8"))
+        assert "events" not in backup["progress"]
+        page.evaluate("(key) => localStorage.removeItem(key)", DB_KEY)
+        page.reload()
+        page.evaluate("window.confirm = () => true")
+        page.locator("#progressFile").set_input_files(
+            {
+                "name": "progress.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(backup, ensure_ascii=False).encode("utf-8"),
+            }
+        )
+        page.wait_for_function(
+            f'JSON.parse(localStorage.getItem("{DB_KEY}") || "{{}}").exams?.length === 1'
+        )
+        restored = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
+        assert len(restored["exams"]) == 1
+        assert restored["feedback"][0]["text"] == "Offline feedback smoke check"
+        assert "events" not in restored
+
+        # A legacy event list is discarded when state is loaded.
+        page.evaluate(
+            f'localStorage.setItem("{DB_KEY}", JSON.stringify({{events:[{{event:"old"}}]}}))'
+        )
+        page.reload()
+        assert "events" not in page.evaluate(
+            f'JSON.parse(localStorage.getItem("{DB_KEY}"))'
+        )
+
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert not errors, errors
+        browser.close()
+
+
+if __name__ == "__main__":
+    run()
+    print("PASS: navigation, preferences, lesson report, practice restart, timed exam, local feedback, backup/restore, legacy cleanup, mobile width")
