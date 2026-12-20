@@ -59,6 +59,27 @@ def run():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(APP_URL)
+        inventory = page.evaluate("""() => ({
+            lessonIds: Object.keys(LESSONS),
+            lessonChecksValid: Object.values(LESSONS).every(lesson =>
+                lesson.check && Array.isArray(lesson.check.options) &&
+                Number.isInteger(lesson.check.correct) &&
+                lesson.check.correct >= 0 && lesson.check.correct < lesson.check.options.length
+            ),
+            questionIds: QUESTIONS.map(question => question.id),
+            questionAnswersValid: QUESTIONS.every(question =>
+                Array.isArray(question.o) && Number.isInteger(question.a) &&
+                question.a >= 0 && question.a < question.o.length
+            ),
+            chapterLessonIds: CHAPTERS.flatMap(chapter => chapter.lessons.map(lesson => lesson[0]))
+        })""")
+        assert len(inventory["lessonIds"]) == 20
+        assert len(set(inventory["lessonIds"])) == 20
+        assert inventory["lessonChecksValid"]
+        assert len(inventory["questionIds"]) == 20
+        assert len(set(inventory["questionIds"])) == 20
+        assert inventory["questionAnswersValid"]
+        assert set(inventory["chapterLessonIds"]) == set(inventory["lessonIds"])
         page.evaluate("localStorage.clear()")
         page.reload()
 
@@ -186,4 +207,4 @@ def run():
 
 if __name__ == "__main__":
     run()
-    print("PASS: navigation, preferences, lesson checks, reports, practice restart, timed exam, local feedback, backup/restore, all activity events, event cap, mobile width, no page errors")
+    print("PASS: 20-lesson/20-question integrity, chapter mapping, navigation, preferences, lesson checks, reports, practice restart, timed exam, local feedback, backup/restore, all activity events, event cap, mobile width, no page errors")
