@@ -63,7 +63,7 @@ def run():
         page.locator("#assignmentGrid [data-action='assignment-done']").first.click()
         assert "Đã hoàn thành" in page.locator("#assignmentGrid").inner_text()
         page.locator('[data-view="library"]').first.click()
-        page.locator("#librarySearch").fill("Triết học chủ yếu")
+        page.locator("#librarySearch").fill("Sáu cặp phạm trù")
         assert page.locator("#libraryList .library-item").count() == 1
         page.locator("#librarySearch").fill("no-result-query")
         assert "Không tìm thấy" in page.locator("#libraryList").inner_text()
