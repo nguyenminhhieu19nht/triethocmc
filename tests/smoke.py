@@ -57,6 +57,17 @@ def run():
         page.locator('[data-view="reports"]').first.click()
         assert "1" in page.locator("#reportStats").inner_text()
 
+        # Assignment completion and library search/filter work.
+        page.locator('[data-view="assignments"]').first.click()
+        page.locator("#assignmentGrid [data-action='assignment-done']").first.click()
+        assert "Đã hoàn thành" in page.locator("#assignmentGrid").inner_text()
+        page.locator('[data-view="library"]').first.click()
+        page.locator("#librarySearch").fill("Triết học chủ yếu")
+        assert page.locator("#libraryList .library-item").count() == 1
+        page.locator("#librarySearch").fill("no-result-query")
+        assert "Không tìm thấy" in page.locator("#libraryList").inner_text()
+        page.locator("#librarySearch").fill("")
+
         # Practice can be restarted after the previous session ends.
         page.locator('[data-view="practice"]').first.click()
         page.locator('[data-action="start-practice"]').click()
@@ -79,6 +90,7 @@ def run():
                 answer.click()
             page.locator('#quizArea [data-action="exam-next"]').click()
         assert page.locator(".exam-history-item").count() == 1
+        assert page.locator(".exam-review article").count() == 6
         page.locator('[data-view="reports"]').first.click()
         page.locator("#feedbackText").fill("Offline feedback smoke check")
         page.locator('[data-action="send-feedback"]').click()
@@ -110,6 +122,11 @@ def run():
         assert restored["feedback"][0]["text"] == "Offline feedback smoke check"
         assert restored["events"]
 
+        # Clearing progress requires confirmation and removes saved records.
+        page.evaluate("window.confirm = () => true")
+        page.locator('[data-action="clear-progress"]').click()
+        assert page.evaluate(f'localStorage.getItem("{DB_KEY}")') is None
+
         # Locally stored activity events remain available after a reload.
         page.evaluate(
             f'localStorage.setItem("{DB_KEY}", JSON.stringify({{events:[{{event:"old",at:"2026-12-21T00:00:00.000Z",detail:{{}}}}]}}))'
@@ -118,6 +135,15 @@ def run():
         assert page.evaluate(
             f'JSON.parse(localStorage.getItem("{DB_KEY}"))'
         )["events"][0]["event"] == "old"
+
+        # Event history remains capped at 500 records.
+        page.evaluate(
+            f'localStorage.setItem("{DB_KEY}", JSON.stringify({{events:Array.from({{length:510}},(_,i)=>({{event:"e"+i,at:"2026-12-21T00:00:00.000Z"}}))}}))'
+        )
+        page.reload()
+        assert len(
+            page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')["events"]
+        ) == 500
 
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

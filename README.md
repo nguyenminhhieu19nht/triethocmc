@@ -23,7 +23,7 @@ Website Pages:
 | Firebase và đồng bộ tự động | Chưa triển khai. Repo không có Firebase project config, Auth setup hay Firestore Rules đã xác minh. |
 | Compiler an toàn | Chưa có backend chạy mã; không mô phỏng compiler bằng giao diện. |
 
-Ứng dụng là website tĩnh, không cần build step. GitHub Pages phục vụ tệp ở thư mục gốc nhánh `master`. Tiến độ và tối đa 500 sự kiện học gần nhất được lưu mặc định trong `localStorage` của trình duyệt hiện tại để tạo báo cáo và theo dõi hoạt động; không cần đăng nhập và không gửi dữ liệu lên máy chủ. Người học có thể xóa dữ liệu trong **Cài đặt** hoặc chuyển dữ liệu bằng **Tải bản sao** và **Nhập bản sao**. Nhập bản sao thay thế dữ liệu trên thiết bị sau khi xác nhận.
+Ứng dụng là website tĩnh, không cần build step. GitHub Pages phục vụ tệp ở thư mục gốc nhánh `master`. Tiến độ và tối đa 500 sự kiện gần nhất (mở mục, mở/hoàn thành bài, trả lời câu, nộp thi thử) được lưu trong `localStorage` của trình duyệt hiện tại và nằm trong bản sao JSON. Lịch sử sự kiện chưa có màn hình xem riêng; báo cáo đang tính từ tiến độ, câu trả lời, phút học và lượt thi. Dữ liệu không cần đăng nhập, không gửi lên máy chủ và không tự đồng bộ giữa thiết bị. Người học có thể xóa dữ liệu trong **Cài đặt** hoặc chuyển dữ liệu bằng **Tải bản sao** và **Nhập bản sao**. Nhập bản sao thay thế dữ liệu trên thiết bị sau khi xác nhận.
 
 ## Phạm vi học liệu và nguồn
 
@@ -38,7 +38,7 @@ Người học có thể chọn 5 theme, 8 kiểu chữ, 5 nền, 4 mức độ 
 
 ## Kiểm thử và triển khai
 
-Kiểm thử trình duyệt bằng Chromium/Playwright đã bao phủ điều hướng Back/Forward, cài đặt sau tải lại, hoàn thành bài học, báo cáo, thi thử tính giờ, lưu góp ý cục bộ, backup/restore JSON và viewport mobile. Có thể kiểm tra cú pháp với `node --check app.js` và `node --check ux.js`; repo hiện không có framework hoặc test runner riêng.
+Chạy `python tests/smoke.py` từ repo với Python Playwright và Chromium có sẵn. Smoke test bao phủ điều hướng Back/Forward, cài đặt sau tải lại, hoàn thành bài học, báo cáo, bắt đầu lại lượt luyện, thi thử tính giờ và xem lại, lưu góp ý cục bộ, backup/restore JSON, giữ sự kiện cục bộ và viewport mobile. Kiểm tra cú pháp bằng `node --check app.js` và `node --check ux.js`.
 
 Ứng dụng có một bản tại thư mục gốc workspace môn học và một bản triển khai trong repo `triethocmc/`; khi sửa mã cần đồng bộ năm tệp `app.js`, `index.html`, `styles.css`, `ux.js` và `README.md`. Hai bản đều là trang tĩnh, không có Firebase hoặc chức năng đăng nhập.
 
