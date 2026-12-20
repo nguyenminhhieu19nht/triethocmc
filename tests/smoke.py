@@ -8,6 +8,8 @@ import json
 import os
 import re
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
+from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -15,22 +17,32 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 APP_URL = os.environ.get("HOC_TRIET_APP_URL", (ROOT / "index.html").as_uri())
 DB_KEY = "hoc-triet-306102-v1"
-ACTIVITY_EVENTS = {
-    "app_open",
-    "view_open",
-    "lesson_open",
-    "lesson_check",
-    "lesson_complete",
-    "question_answer",
-    "mock_exam_submit",
-}
 
 
 def check_readme_event_docs():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    documented = set(re.findall(r"`([a-z_]+)`", readme))
-    missing = ACTIVITY_EVENTS - documented
-    assert not missing, f"README is missing activity event documentation: {sorted(missing)}"
+    if urlparse(APP_URL).scheme in {"http", "https"}:
+        with urlopen(urljoin(APP_URL, "README.md"), timeout=30) as response:
+            readme = response.read().decode("utf-8")
+        with urlopen(urljoin(APP_URL, "app.js"), timeout=30) as response:
+            source = response.read().decode("utf-8")
+    else:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        source = (ROOT / "app.js").read_text(encoding="utf-8")
+    documented_section = re.search(
+        r"Các loại sự kiện gồm (.*?)(?=\. Lịch sử sự kiện)", readme, re.DOTALL
+    )
+    assert documented_section, "README is missing the activity event list"
+    documented = set(re.findall(r"`([a-z_]+)`", documented_section.group(1)))
+    implemented = set(
+        re.findall(r"\brecord\(\s*['\"]([a-z_]+)['\"]", source)
+    )
+    missing = implemented - documented
+    stale = documented - implemented
+    assert not missing and not stale, (
+        f"README/app.js event mismatch; undocumented={sorted(missing)}, "
+        f"not implemented={sorted(stale)}"
+    )
+    return implemented
 
 
 def visible_view(page):
@@ -38,7 +50,7 @@ def visible_view(page):
 
 
 def run():
-    check_readme_event_docs()
+    activity_events = check_readme_event_docs()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True, executable_path=playwright.chromium.executable_path
@@ -117,7 +129,7 @@ def run():
         saved = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
         assert saved["feedback"][0]["text"] == "Offline feedback smoke check"
         event_names = {event["event"] for event in saved["events"]}
-        assert ACTIVITY_EVENTS <= event_names
+        assert activity_events <= event_names
 
         page.locator('[data-view="settings"]').first.click()
         with page.expect_download() as download_info:

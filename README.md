@@ -38,7 +38,7 @@ Người học có thể chọn 5 theme, 8 kiểu chữ, 5 nền, 4 mức độ 
 
 ## Kiểm thử và triển khai
 
-Chạy `python tests/smoke.py` từ repo với Python Playwright và Chromium đã cài trên máy. Smoke test bao phủ điều hướng Back/Forward, cài đặt sau tải lại, tự kiểm tra và hoàn thành bài học, báo cáo, bắt đầu lại lượt luyện, thi thử tính giờ và xem lại, lưu góp ý cục bộ, backup/restore JSON, sự kiện cục bộ, giới hạn 500 sự kiện, viewport mobile và lỗi JavaScript trên trang. Chạy cùng kịch bản với Pages bằng `$env:HOC_TRIET_APP_URL='https://nguyenminhhieu19nht.github.io/triethocmc/'; python tests/smoke.py` trong PowerShell. Kiểm tra cú pháp bằng `node --check app.js` và `node --check ux.js`.
+Chạy `python tests/smoke.py` từ repo với Python Playwright và Chromium đã cài trên máy. Smoke test đối chiếu hai chiều danh sách event trong README với các tên event được gọi trong `app.js`, rồi kiểm tra điều hướng Back/Forward, cài đặt sau tải lại, tự kiểm tra và hoàn thành bài học, báo cáo, bắt đầu lại lượt luyện, thi thử tính giờ và xem lại, lưu góp ý cục bộ, backup/restore JSON, sự kiện cục bộ, giới hạn 500 sự kiện, viewport mobile và lỗi JavaScript trên trang. Chạy cùng kịch bản với Pages bằng `$env:HOC_TRIET_APP_URL='https://nguyenminhhieu19nht.github.io/triethocmc/'; python tests/smoke.py` trong PowerShell. Kiểm tra cú pháp bằng `node --check app.js` và `node --check ux.js`.
 
 Ứng dụng có một bản tại thư mục gốc workspace môn học và một bản triển khai trong repo `triethocmc/`; khi sửa mã cần đồng bộ năm tệp `app.js`, `index.html`, `styles.css`, `ux.js` và `README.md`. Hai bản đều là trang tĩnh, không có Firebase hoặc chức năng đăng nhập.
 
