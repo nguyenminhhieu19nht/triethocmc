@@ -23,7 +23,7 @@ Website Pages:
 | Firebase và đồng bộ tự động | Chưa triển khai. Repo không có Firebase project config, Auth setup hay Firestore Rules đã xác minh. |
 | Compiler an toàn | Chưa có backend chạy mã; không mô phỏng compiler bằng giao diện. |
 
-Ứng dụng là website tĩnh, không cần build step. GitHub Pages phục vụ tệp ở thư mục gốc nhánh `master`. Tiến độ cần thiết để hiển thị báo cáo được lưu trong `localStorage` của trình duyệt hiện tại; không ghi nhật ký sự kiện sử dụng, không cần đăng nhập và không gửi tiến độ lên máy chủ. Ứng dụng tự bỏ trường nhật ký `events` cũ khi nạp dữ liệu. Người học có thể xóa dữ liệu trong **Cài đặt** hoặc chuyển tiến độ bằng **Tải bản sao** và **Nhập bản sao**. Nhập bản sao thay thế dữ liệu trên thiết bị sau khi xác nhận.
+Ứng dụng là website tĩnh, không cần build step. GitHub Pages phục vụ tệp ở thư mục gốc nhánh `master`. Tiến độ và tối đa 500 sự kiện học gần nhất được lưu mặc định trong `localStorage` của trình duyệt hiện tại để tạo báo cáo và theo dõi hoạt động; không cần đăng nhập và không gửi dữ liệu lên máy chủ. Người học có thể xóa dữ liệu trong **Cài đặt** hoặc chuyển dữ liệu bằng **Tải bản sao** và **Nhập bản sao**. Nhập bản sao thay thế dữ liệu trên thiết bị sau khi xác nhận.
 
 ## Phạm vi học liệu và nguồn
 

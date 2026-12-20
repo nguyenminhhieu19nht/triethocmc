@@ -84,14 +84,14 @@ def run():
         page.locator('[data-action="send-feedback"]').click()
         saved = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
         assert saved["feedback"][0]["text"] == "Offline feedback smoke check"
-        assert "events" not in saved
+        assert any(event["event"] == "lesson_complete" for event in saved["events"])
 
         page.locator('[data-view="settings"]').first.click()
         with page.expect_download() as download_info:
             page.locator('[data-action="export-progress"]').click()
         backup_path = Path(download_info.value.path())
         backup = json.loads(backup_path.read_text(encoding="utf-8"))
-        assert "events" not in backup["progress"]
+        assert isinstance(backup["progress"]["events"], list)
         page.evaluate("(key) => localStorage.removeItem(key)", DB_KEY)
         page.reload()
         page.evaluate("window.confirm = () => true")
@@ -108,16 +108,16 @@ def run():
         restored = page.evaluate(f'JSON.parse(localStorage.getItem("{DB_KEY}"))')
         assert len(restored["exams"]) == 1
         assert restored["feedback"][0]["text"] == "Offline feedback smoke check"
-        assert "events" not in restored
+        assert restored["events"]
 
-        # A legacy event list is discarded when state is loaded.
+        # Locally stored activity events remain available after a reload.
         page.evaluate(
-            f'localStorage.setItem("{DB_KEY}", JSON.stringify({{events:[{{event:"old"}}]}}))'
+            f'localStorage.setItem("{DB_KEY}", JSON.stringify({{events:[{{event:"old",at:"2026-12-21T00:00:00.000Z",detail:{{}}}}]}}))'
         )
         page.reload()
-        assert "events" not in page.evaluate(
+        assert page.evaluate(
             f'JSON.parse(localStorage.getItem("{DB_KEY}"))'
-        )
+        )["events"][0]["event"] == "old"
 
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
